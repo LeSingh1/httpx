@@ -239,7 +239,19 @@ def urlparse(url: str = "", **kwargs: str | None) -> ParseResult:
     # Replace "netloc" with "host and "port".
     if "netloc" in kwargs:
         netloc = kwargs.pop("netloc") or ""
-        kwargs["host"], _, kwargs["port"] = netloc.partition(":")
+        if netloc.startswith("["):
+            # IPv6 address: host is everything up to and including the closing ']',
+            # port (if present) follows after an optional ':'.
+            bracket_end = netloc.find("]")
+            if bracket_end == -1:
+                kwargs["host"] = netloc
+                kwargs["port"] = None
+            else:
+                kwargs["host"] = netloc[: bracket_end + 1]
+                port_part = netloc[bracket_end + 1 :]
+                kwargs["port"] = port_part[1:] if port_part.startswith(":") else None
+        else:
+            kwargs["host"], _, kwargs["port"] = netloc.partition(":")
 
     # Replace "username" and/or "password" with "userinfo".
     if "username" in kwargs or "password" in kwargs:

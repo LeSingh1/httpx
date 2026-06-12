@@ -603,6 +603,31 @@ def test_url_copywith_netloc():
     assert str(new) == "https://example.net:444"
 
 
+def test_url_copywith_ipv6_netloc():
+    url = httpx.URL("https://example.org")
+
+    # IPv6 with port
+    new = url.copy_with(netloc=b"[::1]:8080")
+    assert new.host == "::1"
+    assert new.port == 8080
+    assert new.netloc == b"[::1]:8080"
+    assert str(new) == "https://[::1]:8080"
+
+    # IPv6 without port
+    new = url.copy_with(netloc=b"[::1]")
+    assert new.host == "::1"
+    assert new.port is None
+    assert new.netloc == b"[::1]"
+    assert str(new) == "https://[::1]"
+
+    # IPv4-mapped IPv6 with port
+    new = url.copy_with(netloc=b"[::ffff:192.168.0.1]:5678")
+    assert new.host == "::ffff:192.168.0.1"
+    assert new.port == 5678
+    assert new.netloc == b"[::ffff:192.168.0.1]:5678"
+    assert str(new) == "https://[::ffff:192.168.0.1]:5678"
+
+
 def test_url_copywith_userinfo_subcomponents():
     copy_with_kwargs = {
         "username": "tom@example.org",
