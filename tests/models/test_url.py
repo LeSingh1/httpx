@@ -802,6 +802,22 @@ def test_url_invalid_idna_host():
     assert str(exc.value) == "Invalid IDNA hostname: '☃.com'"
 
 
+def test_url_multi_label_idna_host():
+    # When an ACE-encoded label appears after a plain ASCII label (e.g.
+    # "www.xn--fiqs8s.icom.museum"), the host property must still decode every
+    # xn-- label individually and return the full unicode hostname.
+    url = httpx.URL("http://www.xn--fiqs8s.icom.museum/path")
+    assert url.host == "www.中国.icom.museum"
+
+    # Roundtrip: supplying the unicode form should produce the same .host value.
+    url2 = httpx.URL("http://www.中国.icom.museum/path")
+    assert url2.host == "www.中国.icom.museum"
+
+    # raw_host must remain IDNA-encoded for both construction paths.
+    assert url.raw_host == b"www.xn--fiqs8s.icom.museum"
+    assert url2.raw_host == b"www.xn--fiqs8s.icom.museum"
+
+
 # Tests for IPv4 hostname support.
 
 
