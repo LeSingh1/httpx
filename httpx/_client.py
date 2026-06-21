@@ -551,18 +551,21 @@ class BaseClient:
 
         if not _same_origin(url, request.url):
             if not _is_https_redirect(request.url, url):
-                # Strip Authorization headers when responses are redirected
-                # away from the origin. (Except for direct HTTP to HTTPS redirects.)
+                # Strip Authorization and Proxy-Authorization headers when
+                # responses are redirected away from the origin.
+                # (Except for direct HTTP to HTTPS redirects.)
                 headers.pop("Authorization", None)
+                headers.pop("Proxy-Authorization", None)
 
             # Update the Host header.
             headers["Host"] = url.netloc.decode("ascii")
 
         if method != request.method and method == "GET":
-            # If we've switch to a 'GET' request, then strip any headers which
+            # If we've switched to a 'GET' request, then strip any headers which
             # are only relevant to the request body.
             headers.pop("Content-Length", None)
             headers.pop("Transfer-Encoding", None)
+            headers.pop("Content-Type", None)
 
         # We should use the client cookie store to determine any cookie header,
         # rather than whatever was on the original outgoing request.
